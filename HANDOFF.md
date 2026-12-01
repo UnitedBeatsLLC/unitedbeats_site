@@ -2,7 +2,7 @@
 
 ## Session `2026-12-01` — No cross-domain forwards: every domain serves its own site (pi / deepseek-v4-pro)
 
-**Owner directive:** "unitedbeats.site must not forward to unitedbeats.org — serve unitedbeats.site."
+**Owner directive:** "unitedbeats.site must not forward to unitedbeats.org — serve unitedbeats.site." Later: "make net its own page with just a placeholder for now."
 
 - **Root cause (two separate causes found):**
   1. **Live forward (fixed):** `unitedbeats.net` was still on the shared main vhost → the shared WP install (`unitedbeats_wp`, `home=https://unitedbeats.org`) → `redirect_canonical` **301'd `unitedbeats.net/` → `unitedbeats.org/`** (verified before the fix). `.site` was already split onto its own vhost (2026-11-26) with its own WP (`unitedbeats_site_wp`, `home=siteurl=https://unitedbeats.site`).
@@ -11,6 +11,7 @@
 - **Verified after deploy:** `unitedbeats.net/` → 200 serving the site (title "UnitedBeats – United Beats LLC"), `unitedbeats.site/` → 200 (Pressure Circle root), `unitedbeats.org/` → 200 unchanged (Cloudflare). Same-host canonicals preserved on all three (`/index.php` → 301 same-host `/`). Deep paths serve: `.net/lum-10000-haircut/`, `.site/circle/`, `.site/?p=1`, `.site/feed/` all 200. Fresh-browser end-to-end check: `.net` stays on `.net`.
 - **Known nuance:** `.net` is a mirror of the `.org` WP content, whose theme-generated links use `home_url` (= `unitedbeats.org`) — page *content links* still point at `.org` (navigation, not redirects). True same-host link mirroring would need a dynamic `option_home`/`option_siteurl` host filter — not deployed (owner call).
 - **Root of `.site`** serves the "Pressure Circle" static page (`/var/www/unitedbeats-content/root/`, Muse deploy 2026-12-01, Lum-authorized; vhost comment documents the UNDO).
+- **`.net` own page (later same session):** `unitedbeats.net` split off the shared vhost into `sites-available/unitedbeats.net` (static root `/var/www/unitedbeats.net/`, source `net/index.html` + `infra/nginx-site-unitedbeats-net.conf`) — a branded placeholder ("being built out", links to `.org` + `.site`). Shared vhost backed up at `unitedbeats.bak-2026-12-01-net-split` and is now `.org`-only. TLS reuses the `unitedbeats.org` multi-domain cert (covers `.net`+www to 2027-02-26). Verified: `.net`/`www.net` 200 placeholder, `http://.net` → https same-host, `.org`/`.site` unchanged, no cross-domain Location anywhere.
 
 ## Latest Session Summary (`2026-11-15`)
 
